@@ -1,0 +1,6 @@
+-- Prisma migration placeholder.
+--
+-- This migration was previously applied to the development database, but the
+-- directory was removed from the repository.
+--
+-- It intentionally contains no SQL changes.

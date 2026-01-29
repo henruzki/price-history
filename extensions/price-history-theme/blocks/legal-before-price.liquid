@@ -1,0 +1,81 @@
+{% comment %}
+  Legal before price
+
+  This block is designed to replace the theme's built-in "Price" block.
+  Add this block and remove/disable the theme's Price block.
+
+  Data source: variant metafield price_history.highest_legal_before (type: money)
+{% endcomment %}
+
+{% assign v = product.selected_or_first_available_variant %}
+{% assign before = v.metafields.price_history.highest_legal_before %}
+
+{% if before != blank %}
+  <div class="ph-price" style="--ph-accent: {{ block.settings.accent_color }};">
+    <div class="price" style="margin: 0;">
+      <div class="price__container">
+        <div class="price__sale">
+          <span class="price-item price-item--sale price-item--last">{{ v.price | money }}</span>
+          <span class="ph-price__label">{{ block.settings.label }}</span>
+          <span class="price-item price-item--regular">{{ before | metafield_tag }}</span>
+        </div>
+      </div>
+      {% if block.settings.show_badge %}
+        <span class="badge">{{ block.settings.badge_text }}</span>
+      {% endif %}
+    </div>
+
+    {% if block.settings.note != blank %}
+      <div class="ph-price__note">{{ block.settings.note }}</div>
+    {% endif %}
+  </div>
+{% elsif request.design_mode %}
+  <div class="ph-price ph-price--empty">
+    <div class="ph-price__row">
+      <span class="ph-price__label">Price History</span>
+      <span class="ph-price__note">No “highest legal before” value yet.</span>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Legal before price",
+  "target": "section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "stylesheet": "price-history.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Was"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show badge",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "Sale"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Optional note"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#0f766e"
+    }
+  ]
+}
+{% endschema %}

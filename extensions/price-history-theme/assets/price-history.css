@@ -1,0 +1,31 @@
+.ph-price {
+  --ph-accent: #0f766e;
+  font: inherit;
+}
+
+.ph-price__label {
+  margin-left: 0.5rem;
+  margin-right: 0.25rem;
+  color: var(--ph-accent);
+  font-weight: 650;
+  font-size: 0.9em;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.ph-price__note {
+  margin-top: 0.25rem;
+  font-size: 0.9em;
+  opacity: 0.75;
+}
+
+.ph-price :where(.price__sale) {
+  align-items: baseline;
+}
+
+.ph-price--empty {
+  border: 1px dashed rgba(15, 118, 110, 0.35);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: rgba(15, 118, 110, 0.06);
+}

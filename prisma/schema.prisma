@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+enum PricePointSource {
+  PRODUCT_UPDATE_WEBHOOK
+  BACKFILL
+  MANUAL
+}
+
+enum ReferencePriceMethod {
+  LOWEST_IN_LOOKBACK
+  LOWEST_SINCE_INTRODUCTION
+}
+
+model ShopSettings {
+  shop                 String   @id
+  countryCode          String?  // ISO 3166-1 alpha-2, if set
+  lookbackDays         Int      @default(30)
+  progressiveReductions Boolean @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("shop_settings")
+}
+
+model PricePoint {
+  id                  String           @id @default(cuid())
+  shop                String
+  productGid          String?
+  variantGid          String
+  currencyCode        String
+  priceMinor          BigInt
+  compareAtPriceMinor BigInt?
+  recordedAt          DateTime
+  source              PricePointSource @default(PRODUCT_UPDATE_WEBHOOK)
+  createdAt           DateTime         @default(now())
+
+  @@index([shop, variantGid, recordedAt])
+  @@index([shop, productGid])
+  @@map("price_points")
+}
+
+model ReductionSession {
+  id                 String               @id @default(cuid())
+  shop               String
+  variantGid         String
+  currencyCode       String
+  startedAt          DateTime
+  endedAt            DateTime?
+  referencePriceMinor BigInt
+  referenceMethod    ReferencePriceMethod
+  lookbackDays       Int
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([shop, variantGid, startedAt])
+  @@map("reduction_sessions")
+}
+
+model VariantOverride {
+  id                String   @id @default(cuid())
+  shop              String
+  variantGid        String
+  currencyCode      String
+  overridePriceMinor BigInt
+  reason            String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([shop, variantGid, currencyCode])
+  @@index([shop, variantGid])
+  @@map("variant_overrides")
+}
+
+model InitialBackfill {
+  shop           String   @id
+  cursor         String?
+  processedCount Int      @default(0)
+  completedAt    DateTime?
+  lastError      String?
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  @@map("initial_backfills")
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
